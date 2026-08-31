@@ -30,6 +30,13 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
 
+  const parsePrice = (price: any): number => {
+    if (typeof price === "string") {
+      return parseFloat(price.replace(/[$,]/g, "")) || 0;
+    }
+    return Number(price) || 0;
+  };
+
   const addToCart = (dish: any) => {
     setCartItems(prev => {
       const existingItem = prev.find(item => item.id === dish.id);
@@ -40,7 +47,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
             : item
         );
       } else {
-        return [...prev, { ...dish, price: Number(dish.price), quantity: 1 }];
+        return [...prev, { ...dish, price: parsePrice(dish.price), quantity: 1 }];
       }
     });
   };

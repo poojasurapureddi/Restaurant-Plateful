@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-
-
+import { CartProvider } from "./CartContext";
 
 export default function RootLayout({
   children,
@@ -11,9 +9,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-      >
-        {children}
+      <body>
+        <CartProvider>{children}</CartProvider>
       </body>
     </html>
   );

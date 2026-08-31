@@ -1,14 +1,17 @@
 "use client"
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { ShoppingCart } from "lucide-react";
+import { useCart } from "../app/CartContext";
 
 const Navigation = () => {
-  const [progress, setProgress] = useState(0); // 0 = top, 1 = fully scrolled
+  const [progress, setProgress] = useState(0);
+  const { getItemCount } = useCart();
 
   useEffect(() => {
     const handleScroll = () => {
       const scrollY = window.scrollY;
-      const maxScroll = 200; // distance over which the animation completes
+      const maxScroll = 200;
       const value = Math.min(scrollY / maxScroll, 1);
       setProgress(value);
     };
@@ -17,11 +20,9 @@ const Navigation = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Interpolate values based on scroll progress
-  const outerPadding = progress * 16; // 0 -> 16px
-  const maxWidth = 100 - progress * 15; // 100% -> 85%
-  const borderRadius = progress * 999; // 0 -> fully rounded
-  const bgOpacity = 0.7 + progress * 0.0; // stays translucent once scrolling starts, but we toggle via class below
+  const outerPadding = progress * 16;
+  const maxWidth = 100 - progress * 15;
+  const borderRadius = progress * 999;
 
   return (
     <div
@@ -58,6 +59,15 @@ const Navigation = () => {
             </Link>
             <Link href="#contact" className="text-gray-700 hover:text-blue-600 transition">
               Contact
+            </Link>
+
+            <Link href="/Cart" className="relative text-gray-700 hover:text-blue-600 transition">
+              <ShoppingCart size={22} />
+              {getItemCount() > 0 && (
+                <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                  {getItemCount()}
+                </span>
+              )}
             </Link>
           </div>
         </div>
