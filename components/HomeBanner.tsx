@@ -1,109 +1,69 @@
 "use client"
-import React, { useEffect, useState } from "react";
-import { GiHamburgerMenu } from "react-icons/gi";
-import { IoClose } from "react-icons/io5";
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
 
-const Header = () => {
-  const [isOpen, setIsOpen] = useState(false);
-  const leftPositionForMobileMenu = isOpen ? "left-0" : "left-[-150%]";
+const Navigation = () => {
+  const [progress, setProgress] = useState(0); // 0 = top, 1 = fully scrolled
+
   useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth >= 768) {
-        setIsOpen(false);
-      }
+    const handleScroll = () => {
+      const scrollY = window.scrollY;
+      const maxScroll = 200; // distance over which the animation completes
+      const value = Math.min(scrollY / maxScroll, 1);
+      setProgress(value);
     };
-    window.addEventListener("resize", handleResize);
-
-    return () => window.removeEventListener("resize", handleResize);
+    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
-  useEffect(() => {
-    if (isOpen) {
-      document.body.classList.add("no-scroll");
-    } else {
-      document.body.classList.remove("no-scroll");
-    }
-  }, [isOpen]);
+
+  // Interpolate values based on scroll progress
+  const outerPadding = progress * 16; // 0 -> 16px
+  const maxWidth = 100 - progress * 15; // 100% -> 85%
+  const borderRadius = progress * 999; // 0 -> fully rounded
+  const bgOpacity = 0.7 + progress * 0.0; // stays translucent once scrolling starts, but we toggle via class below
+
   return (
-    <header className="bg-white shadow sticky top-0 z-20">
-      <div className="container mx-auto px-4 py-3 flex justify-between items-center">
-        <h1 className="text-xl font-bold">Plateful</h1>
-        <nav className="md:flex gap-x-4 hidden">
-          <ul className="flex gap-x-4">
-            <li>
-              <a className="hover:text-blue-500" href="#home">
-                Home
-              </a>
-            </li>
-            <li>
-              <a className="hover:text-blue-500" href="#menu">
-                Menu
-              </a>
-            </li>
-            <li>
-              <a className="hover:text-blue-500" href="#about">
-                About
-              </a>
-            </li>
-            <li>
-              <a className="hover:text-blue-500" href="#contact">
-                Contact
-              </a>
-            </li>
-          </ul>
-        </nav>
-        {!isOpen && (
-          <div
-            onClick={() => setIsOpen(true)}
-            className="flex md:hidden cursor-pointer">
-            <GiHamburgerMenu size={30} className="text-black" />
-          </div>
-        )}
-        {isOpen && (
-          <div
-            onClick={() => setIsOpen(false)}
-            className="flex md:hidden z-50 cursor-pointer">
-            <IoClose size={30} />
-          </div>
-        )}
-        <div className={`fixed z-40 top-0 ${leftPositionForMobileMenu} h-screen w-screen duration-1000 bg-black/50 overflow-y-auto`}>
-          <div className="bg-blue-900 w-[80%] flex justify-center items-center min-h-screen overflow-y-auto py-3 flex-col gap-4">
-            <nav>
-              <ul className="flex flex-col gap-y-4 justify-center items-center text-white">
-                <li onClick={() => setIsOpen(false)}>
-                  <a className="hover:text-blue-500" href="#home">
-                    Home
-                  </a>
-                </li>
-                <li onClick={() => setIsOpen(false)}>
-                  <a className="hover:text-blue-500" href="#menu">
-                    Menu
-                  </a>
-                </li>
-                <li onClick={() => setIsOpen(false)}>
-                  <a className="hover:text-blue-500" href="#about">
-                    About
-                  </a>
-                </li>
-                <li onClick={() => setIsOpen(false)}>
-                  <a className="hover:text-blue-500" href="#contact">
-                    Contact
-                  </a>
-                </li>
-              </ul>
-            </nav>
-            <button
-              onClick={() => setIsOpen(false)}
-              className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 cursor-pointer">
-              Get Started
-            </button>
+    <div
+      className="fixed top-0 left-0 right-0 z-50 flex justify-center"
+      style={{
+        paddingTop: `${outerPadding}px`,
+        paddingLeft: `${outerPadding}px`,
+        paddingRight: `${outerPadding}px`,
+        transition: "padding 0.1s linear",
+      }}
+    >
+      <nav
+        className={`w-full ${progress > 0.05 ? "bg-white/70 backdrop-blur-lg shadow-lg border border-white/40" : "bg-white shadow-sm"}`}
+        style={{
+          maxWidth: `${maxWidth}%`,
+          borderRadius: `${borderRadius}px`,
+          transition: "max-width 0.1s linear, border-radius 0.1s linear, background-color 0.2s linear",
+        }}
+      >
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-8 py-5">
+          <Link href="/" className="text-xl font-bold text-gray-900">
+            Plateful
+          </Link>
+
+          <div className="hidden md:flex items-center gap-10">
+            <Link href="#home" className="text-gray-700 hover:text-blue-600 transition">
+              Home
+            </Link>
+            <Link href="/products" className="text-gray-700 hover:text-blue-600 transition">
+              Menu
+            </Link>
+            <Link href="#about" className="text-gray-700 hover:text-blue-600 transition">
+              About
+            </Link>
+            <Link href="#contact" className="text-gray-700 hover:text-blue-600 transition">
+              Contact
+            </Link>
           </div>
         </div>
-        <button className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 md:block hidden cursor-pointer">
-          Get Started
-        </button>
-      </div>
-    </header>
+      </nav>
+    </div>
   );
 };
 
-export default Header;
+export default Navigation;

@@ -3,7 +3,7 @@ import React from "react";
 import Link from "next/link";
 import { useCart } from "../app/CartContext";
 
-const Navigation = () => {
+const Navigation:any = () => {
   const { getItemCount } = useCart();
 
   return (

@@ -28,9 +28,9 @@ type CartContextType = {
   getItemCount: () => number;
 };
 
- const CartContext = createContext<CartContextType | undefined>(undefined);
+const CartContext = createContext<CartContextType | undefined>(undefined);
 
- const CartProvider = ({ children }: { children: React.ReactNode }) => {
+const CartProvider = ({ children }: { children: React.ReactNode }) => {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
 
   const addToCart = (dish: any) => {
@@ -43,14 +43,14 @@ type CartContextType = {
             : item
         );
       } else {
-         const numericPrice = typeof dish.price === 'string' 
-          ? parseFloat(dish.price.replace(/[$,]/g, '')) 
+        const numericPrice = typeof dish.price === 'string'
+          ? parseFloat(dish.price.replace(/[$,]/g, ''))
           : Number(dish.price);
-        
-        return [...prev, { 
-          ...dish, 
-          price: numericPrice, 
-          quantity: 1 
+
+        return [...prev, {
+          ...dish,
+          price: numericPrice,
+          quantity: 1
         }];
       }
     });
@@ -102,7 +102,7 @@ type CartContextType = {
   );
 };
 
- const useCart = () => {
+const useCart = () => {
   const context = useContext(CartContext);
   if (context === undefined) {
     throw new Error('useCart must be used within a CartProvider');
@@ -110,7 +110,7 @@ type CartContextType = {
   return context;
 };
 
-  const Dishes = ({ setCurrentView }: { setCurrentView: (view: string) => void }) => {
+const Dishes = ({ setCurrentView }: { setCurrentView: (view: string) => void }) => {
   const [selectedCategory, setSelectedCategory] = useState("");
   const [flippedCards, setFlippedCards] = useState<{ [key: number]: boolean }>({});
   const [addedToCart, setAddedToCart] = useState<{ [key: number]: boolean }>({});
@@ -349,8 +349,8 @@ const EnhancedCart = ({ setCurrentView }: { setCurrentView: (view: string) => vo
   };
 
   const formatPrice = (price: any) => {
-    const numericPrice = typeof price === 'string' 
-      ? parseFloat(price.replace(/[$,]/g, '')) 
+    const numericPrice = typeof price === 'string'
+      ? parseFloat(price.replace(/[$,]/g, ''))
       : Number(price);
     return isNaN(numericPrice) ? 0 : numericPrice;
   };
@@ -404,10 +404,10 @@ const EnhancedCart = ({ setCurrentView }: { setCurrentView: (view: string) => vo
                               {item.category}
                             </span>
                           </div>
-                          
+
                           <p className="text-gray-600 text-sm mb-2">{item.description}</p>
                           <p className="text-xs text-gray-500 mb-3">{item.details}</p>
-                          
+
                           <div className="flex items-center gap-4 mb-3">
                             <div className="flex items-center">
                               <span className="text-yellow-400 mr-1">★</span>
@@ -448,7 +448,7 @@ const EnhancedCart = ({ setCurrentView }: { setCurrentView: (view: string) => vo
                                 +
                               </button>
                             </div>
-                            
+
                             <div className="text-right">
                               <div className="text-lg font-bold text-gray-800">
                                 ${(formatPrice(item.price) * item.quantity).toFixed(2)}
@@ -505,7 +505,7 @@ const EnhancedCart = ({ setCurrentView }: { setCurrentView: (view: string) => vo
                     onChange={(e) => setPromoCode(e.target.value)}
                     className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
-                  <button 
+                  <button
                     onClick={applyPromoCode}
                     className="px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-lg transition-colors">
                     Apply
@@ -539,15 +539,15 @@ const EnhancedCart = ({ setCurrentView }: { setCurrentView: (view: string) => vo
           </div>
 
           <div className="flex flex-col sm:flex-row justify-between gap-4 mt-8">
-            <button 
+            <button
               onClick={() => setCurrentView('dishes')}
               className="px-6 py-3 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg transition-colors font-medium">
               Continue Shopping
             </button>
-            <Link href="/Billing"> 
-            <button className="px-8 py-3 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-lg transition-all transform hover:scale-105 font-medium">
-              Proceed to Checkout
-            </button>
+            <Link href="/Billing">
+              <button className="px-8 py-3 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-lg transition-all transform hover:scale-105 font-medium">
+                Proceed to Checkout
+              </button>
             </Link>
           </div>
         </div>
@@ -558,46 +558,9 @@ const EnhancedCart = ({ setCurrentView }: { setCurrentView: (view: string) => vo
 
 const App = () => {
   const [currentView, setCurrentView] = useState('dishes');
-  const { getItemCount } = useCart();
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <nav className="bg-white shadow-lg sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center">
-              <h1 className="text-2xl font-bold text-gray-800">Plateful</h1>
-            </div>
-            <div className="flex items-center space-x-4">
-              <button
-                onClick={() => setCurrentView('dishes')}
-                className={`px-4 py-2 rounded-lg transition-colors ${
-                  currentView === 'dishes' 
-                    ? 'bg-blue-500 text-white' 
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-              >
-                Menu
-              </button>
-              <button
-                onClick={() => setCurrentView('cart')}
-                className={`px-4 py-2 rounded-lg transition-colors relative ${
-                  currentView === 'cart' 
-                    ? 'bg-blue-500 text-white' 
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-              >
-                Cart
-                {getItemCount() > 0 && (
-                  <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-6 w-6 flex items-center justify-center">
-                    {getItemCount()}
-                  </span>
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
-      </nav>
       {currentView === 'dishes' ? <Dishes setCurrentView={setCurrentView} /> : <EnhancedCart setCurrentView={setCurrentView} />}
     </div>
   );
